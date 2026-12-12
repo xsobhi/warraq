@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcfaf5">
+  <meta name="description" content="تصفّح قصصًا عربية قصيرة، واحفظ ما يعجبك في مكتبتك وتابع القراءة من حيث توقّفت.">
+  <title>ورّاق | قصص عربية قصيرة</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%23135450' d='M1 6q14 0 19 9v24Q15 31 1 32M41 6Q27 6 22 15v24q5-8 19-7'/%3E%3C/svg%3E">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#catalog">انتقل إلى القصص</a>
+  <header><div class="wrap bar">
+    <a class="logo" href="#discover" aria-label="ورّاق، الرئيسية">
+      <svg width="43" height="43" aria-hidden="true" viewBox="0 0 44 44">
+        <path fill="#135450" d="M1 10Q12 10 20 19V41Q12 33 1 33M43 10Q32 10 24 19V41Q32 33 43 33"/>
+        <path fill="#d26934" d="M22 16Q12 7 28 1Q30 11 22 16"/>
+      </svg>ورّاق
+    </a>
+    <nav aria-label="التنقّل الرئيسي">
+      <a href="#discover"><i data-icon="compass"></i>اكتشف</a>
+      <a href="#library"><i data-icon="library-big"></i>مكتبتي</a>
+    </nav>
+    <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="ابحث عن قصة" placeholder="ابحث عن قصة..." maxlength="80"><kbd>/</kbd></label>
+  </div></header>
+  <main class="wrap">
+    <section id="hero" aria-label="اختيار ورّاق"></section>
+    <section id="catalog" tabindex="-1" aria-labelledby="heading">
+      <div class="row"><h1 id="heading"></h1><label id="sort"><span id="sortText"></span><i data-icon="chevron-down"></i>
+        <select aria-label="ترتيب القصص"><option>ترتيب مقترح</option><option>الأقصر أولًا</option><option>حسب العنوان</option></select>
+      </label></div>
+      <p id="hint" hidden>تُحفظ مكتبتك وتقدّمك في هذا المتصفّح على هذا الجهاز.</p>
+      <div id="filters" role="group" aria-label="تصفية القصص"></div>
+      <div id="results" role="status" class="sr"></div>
+      <div id="grid"></div>
+    </section>
+  </main>
+  <footer class="wrap">ورّاق &nbsp; / &nbsp; مكتبة قصص عربية قصيرة</footer>
+  <dialog aria-labelledby="rTitle">
+    <div class="tools">
+      <button id="close" aria-label="إغلاق القارئ"><i data-icon="x"></i></button>
+      <strong id="rTitle"></strong>
+      <button id="increase" aria-label="تكبير النص"><i data-icon="plus"></i></button>
+      <i data-icon="type"></i>
+      <button id="decrease" aria-label="تصغير النص"><i data-icon="minus"></i></button>
+      <span id="readerSave"></span>
+    </div>
+    <progress max="3" aria-label="تقدّم القراءة"></progress>
+    <article tabindex="-1"><div id="banner"></div><p id="passage"></p></article>
+    <div class="pager">
+      <button id="prev"><i data-icon="arrow-right"></i>السابقة</button>
+      <span id="page" role="status"></span>
+      <button id="next" class="primary"></button>
+    </div>
+  </dialog>
+  <div id="toast" role="status"></div>
+</body>
+</html>
