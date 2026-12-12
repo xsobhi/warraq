@@ -1,3 +1,5 @@
+import {stories} from './stories.js'
+import {motifs} from './motifs.js'
 import {illustrations} from './illustrations.js'
 // Original vector illustrations. All coordinates use a 480 × 280 canvas.
 const many=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
@@ -99,8 +101,45 @@ const scenes={...illustrations({many,path,dot,box,group,stars,town,grove,boat,wa
   boat:['#fd846d','#ffc66e',crossing],jaffa:['#faab7b','#ffe6ab',jaffa],orange:['#86c2ac','#ffe6ac',orange],
   star:['#171b45','#b56da1',star],train:['#6daba8','#ffe6b5',train],sand:['#ec7751','#ffd378',sand],
   whale:['#13294d','#639fb6',whale],key:['#f48955','#ffea95',key],peak:['#78b0bc','#ffebc5',peak],home:['#33325a','#fc9774',home]}
+
+const settings={
+  town:town(-25,259,1.63,'#e28a50','#8d443a',ivory)+birds(310,54,.7),
+  desk:box('#9b5235',0,0,480,280)+many(10,i=>box('#673927',i*54,0,3,280)),
+  station:train,grove:grove(96,'#297068')+grove(165,ink)
+}
+const palettes=[['#ed9866','#ffe797'],['#368b96','#d9e8af'],['#a34352','#ffbb77'],['#4a4b83','#e5a89a'],['#82bdd6','#fff3d4']]
+function drawPanel(recipe,n){
+  const [place,object]=recipe.split(':')
+  const [a,b,background]=scenes[place]??[...palettes[n%palettes.length],settings[place]]
+  if(!background||!motifs[object])throw new Error('Unknown illustration '+recipe)
+  const tone=['#ffb847','#74d1bd','#ffd280','#ffc5a0','#fff3ce'][n%5]
+  const x=place==='desk'?240:[165,298,228,190,313][n%5]
+  const y=place==='desk'?143:[123,145,112][n%3]
+  const k=object==='kites'?5.2:5.85+(n%7)*.09
+  const mark=motifs[object]
+  const silhouette=(colour,weight,shade)=>`<g stroke="${colour}" stroke-width="${weight}" stroke-linecap="round" stroke-linejoin="round" fill="${shade}">${mark}</g>`
+  const subject=group(x,y,k,`<g transform="rotate(${(n%5-2)*5}) translate(-12 -12)">`+
+    silhouette('#fff7de',2.2,ivory)+silhouette(ink,1.12,tone)+silhouette(ink,1.12,'none')+'</g>')
+  return [a,b,background+box('#18294324',0,0,480,280)+subject]
+}
+const recipes=new Map()
+stories.forEach((s,n)=>s.panels?.forEach(([recipe],i)=>recipes.set(i?s.id+i:s.id,[recipe,n*7+i])))
+// The two branching covers feature landmarks at the start of each journey.
+const dial=dot(ink,240,97,51)+dot(ivory,240,97,44)
+  +many(12,i=>dot('#b45731',240+35*Math.cos(i*Math.PI/6),97+35*Math.sin(i*Math.PI/6),2.6))
+  +path(ink,'M237 100L234 66H239L243 94L254 119L248 121Z')+dot('#a63b1e',240,97,5)
+scenes.hours=['#76487c','#ffbe74',dot('#ffeb99',356,116,42)+birds(38,63,.68)
+  +town(-14,225,1.54,'#bf5f4b','#8b3740',ivory)+box('#933a38',197,95,86,159)
+  +box('#da7647',213,110,54,112)+box('#592d45',233,164,14,39)+dial
+  +town(-10,290,1.6,'#482841','#222342',gold)]
+scenes.wind=['#52afbc','#fff2bc',dot(ivory,139,92,55)+harbor
+  +path('#c5813a','M37 193Q162 129 310 187L362 207H98Z')
+  +path('#155855','M180 177Q182 112 131 73Q185 91 196 175Z')
+  +many(7,i=>`<g transform="rotate(${i*35-116} 139 76)">${path('#197057','M139 76Q169 27 227 76Q180 56 139 76')}</g>`)
+  +boat(365,215,.85)+birds(248,45,.8)]
 let serial=0
 export function art(id) {
+  if(!scenes[id])scenes[id]=drawPanel(...recipes.get(id))
   const [a,b,drawing]=scenes[id], key='sky'+serial++
   return `<svg aria-hidden="true" class="art" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid slice">
     <defs><linearGradient id="${key}" x2="0" y2="1"><stop stop-color="${a}"/><stop offset=".76" stop-color="${b}"/></linearGradient></defs>

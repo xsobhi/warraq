@@ -4,7 +4,7 @@ import {art} from './art.js'
 
 // A path is the sequence of the reader's decisions. The first path preserves
 // the letter and the lemon tree ending from the original three-page edition.
-const scenes = {
+const jaffa = {
   '': {title:'موعد على الرصيف', image:'jaffa', choices:[
     ['أفتح العلبة','mail'], ['أتّجه إلى المنارة','compass']
   ]},
@@ -22,13 +22,14 @@ const scenes = {
   bb: {title:'خريطة الضوء', image:'lights',
     text:'أرسلت ومضتين، فأضاءت نافذة على التلّ، ثم أخرى عند السوق. توالت الأضواء حتّى رسمت طريقًا يصل الميناء ببيتنا.\n\nفتحت المرأة العلبة. في داخلها رسم للمدينة بالثقوب ذاتها. قالت إنّ أبي علّمهم الإشارة يوم رحل آخر مرّة. رفعت القنديل عاليًا. هذه المرّة كان دوري أن أدلّ العائدين على الطريق.'}
 }
-const endings=Object.keys(scenes).filter(k=>k.length===2)
+const endings=Object.keys(jaffa).filter(k=>k.length===2)
 const $=sel=>document.querySelector(sel)
 export function restorePath(st){
   // Migrate saved positions from the linear version.
-  return Object.hasOwn(scenes,st.path??'invalid') ? st.path : 'aa'.slice(0,st.index||0)
+  return Object.hasOwn(jaffa,st.path??'invalid') ? st.path : 'aa'.slice(0,st.index||0)
 }
 export function showScene(story,st,path){
+  const scenes=story.tree??jaffa
   const scene=scenes[path]
   const found=st.found??=[]
   if(!scene.choices&&!found.includes(path))found.push(path)

@@ -229,3 +229,30 @@ body:has(#reader:not([hidden])){overflow:hidden}
   article:not([hidden]) #banner svg{animation:appear .32s ease-out}
   @keyframes appear{from{opacity:.5;transform:scale(1.025)}}
 }
+
+/* Catalog filters and pagination */
+#catalog{scroll-margin-top:18px}
+#catalog:focus{outline:none}
+#filters{margin-bottom:13px}
+.refine,.refine label,#pagination,.badge{display:flex;align-items:center}
+.refine{gap:14px;flex-wrap:wrap;margin-bottom:22px}
+.refine label{gap:6px;color:var(--muted);font-size:14px}
+.refine select{font-size:15px;font-weight:600;min-height:44px;color:var(--ink);border:1px solid var(--line);border-radius:11px;padding:0 12px 0 7px;background:#fffefa}
+#clear{font-size:14px;color:var(--green);font-weight:700}
+#results{margin-inline-start:auto;color:var(--muted);font-size:14px}
+#pagination{height:auto;justify-content:center;gap:8px;margin:36px 0}
+#pagination button{border:1px solid var(--line);font-size:17px}
+#pagination button:enabled:hover{border-color:var(--green)}
+#pagination button[aria-current=page]{color:white;background:var(--green)}
+.cover{position:relative}
+.badge{position:absolute;bottom:10px;right:10px;gap:4px;padding:3px 9px;border-radius:20px;background:#143f40;color:white;font-size:13px;font-weight:700}
+@media(max-width:740px){
+  .refine{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin-bottom:14px}
+  .refine label{display:grid;gap:3px}
+  .refine select{width:100%;padding-inline:7px}
+  #clear{justify-self:start;grid-column:1;grid-row:2}
+  #results{grid-column:1/-1;margin:0}
+  #clear:not([hidden])~#results{grid-column:2;grid-row:2;text-align:left}
+  #pagination{gap:4px}
+  #pagination button{width:44px;min-width:0;flex-shrink:1}
+}

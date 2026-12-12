@@ -1,3 +1,4 @@
+import {stories} from './stories.js'
 import {art} from './art.js'
 
 const pages={
@@ -19,6 +20,13 @@ const descriptions={
   key:'مفتاح أزرق في مدخل العمارة',chest:'صورة لطفل أمام خزانة الأدراج',memories:'صور الأطفال على طاولة الجيران',
   peak:'قمّتان فوق غابة ضبابيّة',bridge:'جسر خشبي معلّق بحبال بين الأشجار',branch:'غصن يلامس حبل الجسر',
   home:'مصباح يضيء شارعًا هادئًا',study:'دفتر وقلم في بقعة ضوء',lamp:'مصباح جديد فوق الرصيف'
+}
+for(const story of stories.filter(s=>s.panels)){
+  pages[story.id]=story.panels.map(([,alt],i)=>{
+    const key=i?story.id+i:story.id
+    descriptions[key]=alt
+    return key
+  })
 }
 export function illustrate(story,index,scene){
   const key=scene??pages[story][index]

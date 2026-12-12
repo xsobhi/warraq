@@ -34,8 +34,22 @@
       </label></div>
       <p id="hint" hidden>تُحفظ مكتبتك وتقدّمك في هذا المتصفّح على هذا الجهاز.</p>
       <div id="filters" role="group" aria-label="تصفية القصص"></div>
-      <div id="results" role="status" class="sr"></div>
+      <div class="refine">
+        <label><span>أسلوب القراءة</span>
+          <select id="format" aria-label="أسلوب القراءة">
+            <option value="">كل القصص</option><option value="interactive">تفاعلية</option><option value="linear">خطّيّة</option>
+          </select>
+        </label>
+        <label id="statusBox"><span>حالة القراءة</span>
+          <select id="status" aria-label="حالة القراءة">
+            <option value="">كل الحالات</option><option value="new">لم أبدأها</option><option value="reading">أتابع قراءتها</option><option value="done">أكملتها</option><option value="saved">محفوظة</option>
+          </select>
+        </label>
+        <button id="clear" hidden><i data-icon="rotate-ccw"></i>مسح الفلاتر</button>
+        <span id="results" role="status"></span>
+      </div>
       <div id="grid"></div>
+      <nav id="pagination" aria-label="صفحات القصص" hidden></nav>
     </section>
   </main>
   <footer class="wrap">ورّاق &nbsp; / &nbsp; قصص عربية قصيرة وتفاعلية</footer>

@@ -6,7 +6,7 @@ import {art} from './art.js'
 
 const $ = s=>document.querySelector(s)
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
-const search=$('#query'), sort=$('select'), reader=$('#reader')
+const search=$('#query'), sort=$('#sort select'), reader=$('#reader')
 const tabs=['الكل','واقعي','خيال','غموض','مغامرة']
 const shelf=['المحفوظة','أتابع قراءتها','المكتملة']
 const key='warraq.v1'
@@ -15,7 +15,10 @@ try { data=JSON.parse(localStorage.getItem(key)) || {} } catch { storage=false }
 const state=id=>data[id]??={}
 const preferences=state('preferences')
 let path=''
-const interactive=()=>current?.id==='jaffa'
+const isAdventure=s=>!!(s.interactive||s.tree)
+const interactive=()=>isAdventure(current)
+const format=$('#format'), statusFilter=$('#status'), limit=8
+let page=1
 const clean=s=>s.replace(/[\u0640\u064B-\u065F]/g,'').replace(/[إأآ]/g,'ا').trim()
 const length=s=>s.pages.join(' ').split(/\s+/).length
 const time=s=>length(s)>115?'دقيقتان':'دقيقة واحدة'
@@ -48,13 +51,17 @@ function card(s){
   const st=state(s.id)
   let status=st.done?'اكتملت':st.started?'صفحة '+(st.index+1)+' من '+s.pages.length:time(s)
   return `<div class="card"><button class="open" data-read="${s.id}">
-    <span class="cover">${art(s.id)}</span>
-    <strong>${s.title}</strong><span class="meta">${s.id==='jaffa'?'تفاعلية':s.genre}<b>·</b>${icon(st.done?'book-open-check':st.started?'history':'clock-3',16)}${status}</span>
+    <span class="cover">${art(s.id)}${isAdventure(s)?'<span class="badge">'+icon('git-fork',16)+'تفاعلية</span>':''}</span>
+    <strong>${s.title}</strong><span class="meta">${s.genre}<b>·</b>${icon(st.done?'book-open-check':st.started?'history':'clock-3',16)}${status}</span>
     </button>${bookmark(s)}</div>`
 }
 function render(){
   const q=clean(search.value)
-  const hero=!library&&!q&&filter===0&&sort.selectedIndex===0
+  const narrowed=!!(q||format.value||statusFilter.value||filter||sort.selectedIndex)
+  const featured=!library&&!narrowed
+  const hero=featured&&page===1
+  $('#statusBox').hidden=library
+  $('#clear').hidden=!narrowed
   $('#hero').hidden=!hero
   $('#hero').innerHTML=hero?feature(stories[0]):''
   $('#hint').hidden=!library
@@ -64,28 +71,44 @@ function render(){
     `<button data-filter="${i}" aria-pressed="${filter===i}">${t}</button>`).join('')
   let list=stories.filter(s=>{
     const st=state(s.id)
-    return (!hero||s!==stories[0])&&clean(s.title).includes(q)&&
+    const status=st.done?'done':st.started?'reading':'new'
+    return (!featured||s!==stories[0])&&clean(s.title).includes(q)&&
+      (!format.value||isAdventure(s)===(format.value==='interactive'))&&
+      (!statusFilter.value||(statusFilter.value==='saved'?st.saved:status===statusFilter.value))&&
       (library?[st.saved,st.started&&!st.done,st.done][filter]:!filter||s.genre===tabs[filter])
   })
   if(sort.selectedIndex===1)list.sort((a,b)=>length(a)-length(b))
   if(sort.selectedIndex===2)list.sort((a,b)=>a.title.localeCompare(b.title,'ar'))
-  $('#results').textContent='عدد القصص المعروضة في القائمة '+list.length
-  $('#grid').innerHTML=list.map(card).join('')||`<div class="empty">${icon(q?'search':'library-big',36)}
-    <h2>${q?'لم نجد قصة بهذا العنوان':['لم تحفظ أي قصة بعد','لا توجد قصص قيد القراءة','لم تُكمل أي قصة بعد'][filter]}</h2>
-    <p>${q?'جرّب كلمة أقصر أو اعرض كل القصص.':'اختر قصة من «اكتشف» وابدأ القراءة أو اضغط على علامة الحفظ.'}</p>
+  const total=list.length
+  const count=Math.ceil(total/limit)
+  page=Math.min(page,Math.max(1,count))
+  const start=(page-1)*limit
+  const subset=list.slice(start,start+limit)
+  $('#results').textContent=total?`عرض ${start+1} إلى ${start+subset.length} من ${total}${featured?' • وقصة مميّزة':''}`:'لا توجد نتائج'
+  const pager=$('#pagination')
+  pager.hidden=count<2
+  pager.innerHTML=`<button data-go="${page-1}" aria-label="الصفحة السابقة" ${page===1?'disabled':''}>${icon('arrow-right')}</button>
+    ${Array.from({length:count},(_,i)=>`<button aria-label="صفحة ${i+1}" data-go="${i+1}" ${page===i+1?'aria-current="page"':''}>${i+1}</button>`).join('')}
+    <button data-go="${page+1}" aria-label="الصفحة التالية" ${page===count?'disabled':''}>${icon('arrow-left')}</button>`
+  const noMatches=!library||q||format.value
+  $('#grid').innerHTML=subset.map(card).join('')||`<div class="empty">${icon(q?'search':'library-big',36)}
+    <h2>${noMatches?'لم نجد قصصًا مطابقة':['لم تحفظ أي قصة بعد','لا توجد قصص قيد القراءة','لم تُكمل أي قصة بعد'][filter]}</h2>
+    <p>${noMatches?'غيّر الفلاتر أو جرّب كلمة أقصر.':'اختر قصة من «اكتشف» وابدأ القراءة أو اضغط على علامة الحفظ.'}</p>
     <button class="primary" id="reset">تصفّح كل القصص ${icon('arrow-left')}</button></div>`
 }
 function navigate(){
   library=location.hash==='#library'
   document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.hash===(library?'#library':'#discover')?'page':'false'))
+  page=1
   filter=sort.selectedIndex=0
-  search.value=''
+  search.value=format.value=statusFilter.value=''
   render()
   window.scrollTo(0,0)
 }
 function openReader(id,push=false){
   if(push){
-    history.replaceState({...history.state,scroll:window.scrollY},'')
+    history.replaceState({scroll:window.scrollY,catalog:{page,filter,query:search.value,
+      format:format.value,status:statusFilter.value,sort:sort.selectedIndex}},'')
     history.pushState({fromBrowse:true},'',id==='jaffa'?'#jaffa':'#read/'+id)
   }
   current=stories.find(s=>s.id===id)
@@ -102,7 +125,16 @@ function restoreBrowse(){
   $('#browse').hidden=false
   document.title='ورّاق | قصص عربية قصيرة'
   if(library!==(location.hash==='#library'))navigate()
-  else render()
+  const previous=history.state?.catalog
+  if(previous){
+    page=previous.page
+    filter=previous.filter
+    search.value=previous.query
+    format.value=previous.format
+    statusFilter.value=previous.status
+    sort.selectedIndex=previous.sort
+  }
+  render()
   window.scrollTo(0,history.state?.scroll||0)
   ;($(`[data-read="${current.id}"]`)||$('#catalog')).focus({preventScroll:true})
 }
@@ -207,7 +239,16 @@ document.addEventListener('click',e=>{
   const btn=e.target.closest('button,a')
   if(!btn)return
   const {filter:f,save,read:id}=btn.dataset
-  if(f!=null){
+  if(btn.dataset.go){
+    page=Number(btn.dataset.go)
+    render()
+    $('#catalog').focus({preventScroll:true})
+    $('#catalog').scrollIntoView({block:'start'})
+  }else if(btn.id==='clear'){
+    navigate()
+    $('#catalog').focus({preventScroll:true})
+  }else if(f!=null){
+    page=1
     filter=Number(f)
     render()
     $(`[data-filter="${f}"]`).focus({preventScroll:true})
@@ -231,8 +272,12 @@ document.addEventListener('click',e=>{
     else location.hash=hash
   }
 })
-search.oninput=render
-sort.onchange=render
+function applyFilters(){
+  page=1
+  render()
+}
+search.oninput=applyFilters
+sort.onchange=format.onchange=statusFilter.onchange=applyFilters
 window.onpopstate=route
 window.onkeydown=e=>{
   if(e.key==='/'&&reader.hidden&&document.activeElement!==search){e.preventDefault();search.focus()}
