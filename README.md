@@ -31,4 +31,4 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory site
 - `site/stories.js` يضمّ نصوص القصص ومعرّفاتها الثابتة وتصنيفاتها.
 - `site/art.js` يرسم المشاهد باستخدام SVG.
 - `site/icons.js` يحتوي على أيقونات [Lucide](https://lucide.dev/) مع [الترخيص](site/lucide-LICENSE.txt).
-- يحتوي مجلّد [الخطوط](site/fonts/) على خط Tajawal بأربعة أوزان وترخيصه.
+- يحتوي مجلّد [الخطوط](site/fonts/) على خط Tajawal للواجهة وخط Amiri لمتن القصص، مع ترخيص كل منهما.

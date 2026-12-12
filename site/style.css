@@ -6,6 +6,8 @@
 @font-face{font-family:Tajawal;src:url(fonts/tajawal-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 @font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:Tajawal;src:url(fonts/tajawal-latin-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Amiri;src:url(fonts/amiri-latin-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 :root{--ink:#172e32;--green:#135450;--muted:#586666;--paper:#fcfaf5;--line:#deded5;--orange:#984318}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
@@ -83,7 +85,7 @@ progress::-webkit-progress-bar{background:var(--line)}
 progress::-webkit-progress-value{background:var(--green)}
 article{overflow:auto;overscroll-behavior:contain;min-height:0;height:min(56dvh,510px)}
 #banner .art{height:165px}
-#passage{font-size:24px;line-height:1.9;white-space:pre-line;padding:30px 7%}
+#passage{font-family:Amiri,serif;font-size:24px;line-height:1.9;white-space:pre-line;padding:30px 7%}
 .pager{border-top:1px solid var(--line)}
 .pager .primary{padding:0 16px}
 #page{font-size:14px;color:var(--muted)}
