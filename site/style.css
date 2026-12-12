@@ -1,11 +1,15 @@
-@font-face{font-family:Vazir;src:url(fonts/vazirmatn-arabic-wght-normal.woff2);font-weight:100 900;font-display:swap}
-@font-face{font-family:Vazir;src:url(fonts/vazirmatn-latin-wght-normal.woff2);font-weight:100 900;unicode-range:U+0000-007F;font-display:swap}
-@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-700-normal.woff2);font-weight:700;font-display:swap}
-@font-face{font-family:Amiri;src:url(fonts/amiri-arabic-400-normal.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-latin-400-normal.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-latin-500-normal.woff2) format("woff2");font-weight:500;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-latin-700-normal.woff2) format("woff2");font-weight:700;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-arabic-800-normal.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:Tajawal;src:url(fonts/tajawal-latin-800-normal.woff2) format("woff2");font-weight:800;unicode-range:U+0000-00FF,U+2000-206F;font-display:swap}
 :root{--ink:#172e32;--green:#135450;--muted:#586666;--paper:#fcfaf5;--line:#deded5;--orange:#984318}
 *{box-sizing:border-box}
 body,h1,h2,p{margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.6 Vazir,Arial,sans-serif}
+body{background:var(--paper);color:var(--ink);font:16px/1.6 Tajawal,Arial,sans-serif}
 body:has(dialog[open]){overflow:hidden}
 button,input,select{font:inherit;color:inherit;background:none;border:none;padding:0}
 button,a,.search,.row,.actions,.meta,.tools,.pager,.bar,.pick,#sort,nav,#filters,.logo{display:flex;align-items:center;gap:9px}
@@ -20,24 +24,24 @@ svg{flex:none}
 .wrap{width:min(1160px,91%);margin:auto}
 header{border-bottom:1px solid var(--line);background:#fffefa}
 .bar{height:88px;gap:6%}
-.logo{font:700 40px/1.2 Amiri;color:var(--green)}
+.logo{font-size:40px;font-weight:800;line-height:1.2;color:var(--green)}
 nav{gap:34px;height:100%}
-nav a{height:100%;font-weight:550;color:var(--muted);border-bottom:3px solid transparent;padding:4px 2px 0}
-nav [aria-current=page]{color:var(--green);border-color:var(--green);font-weight:750}
+nav a{height:100%;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;padding:4px 2px 0}
+nav [aria-current=page]{color:var(--green);border-color:var(--green);font-weight:800}
 .search{margin-inline-start:auto;border:1px solid var(--line);background:#f8f7f2;border-radius:14px;padding:0 15px;height:46px;color:var(--muted);width:min(34%,350px)}
 input{width:100%;min-width:0;outline:none!important;color:var(--ink)}
 input::placeholder{color:var(--muted)}
-kbd{font:16px Arial;border:1px solid #d5d5cb;background:white;border-radius:5px;padding:2px 7px}
+kbd{font:inherit;border:1px solid #d5d5cb;background:white;border-radius:5px;padding:2px 7px}
 #hero{isolation:isolate;position:relative;overflow:hidden;border-radius:24px;margin-top:30px;background:#ffebcd}
 .scene{position:absolute;inset:0 auto 0 0;width:58%;z-index:-1}
 .scene:after{content:'';position:absolute;inset:0;background:linear-gradient(to left,#ffebcd,transparent 32%)}
 .art{width:100%;height:100%;display:block}
 .copy{padding:36px 5% 38px;width:55%}
-.pick{color:var(--orange);font-size:15px;font-weight:750}
-.copy h2{font:700 clamp(38px,4.4vw,61px)/1.45 Amiri;margin:7px 0 1px}
+.pick{color:var(--orange);font-size:15px;font-weight:800}
+.copy h2{font-size:clamp(38px,4.4vw,61px);font-weight:800;line-height:1.45;margin:7px 0 1px}
 .copy p{font-size:18px;line-height:1.85;max-width:435px;color:#44483f}
 .actions{margin-top:23px;gap:14px}
-.primary,.wide{padding:0 23px;font-weight:650;height:50px}
+.primary,.wide{padding:0 23px;font-weight:700;height:50px}
 .primary{color:white;background:var(--green);gap:13px}
 .primary:hover{background:#0b3e3a}
 .wide{border:1px solid #ac9f83;color:var(--green)}
@@ -50,7 +54,7 @@ h1{font-size:28px;line-height:1.5}
 #sort select{position:absolute;inset:0;opacity:0;width:100%}
 #hint{color:var(--muted);margin:10px 0}
 #filters{margin:15px 0 22px;gap:10px;flex-wrap:wrap}
-#filters button{padding:0 23px;border:1px solid var(--line);border-radius:24px;font-weight:550}
+#filters button{padding:0 23px;border:1px solid var(--line);border-radius:24px;font-weight:500}
 #filters button[aria-pressed=true]{background:var(--green);color:white;border-color:var(--green)}
 #filters button:hover:not([aria-pressed=true]),.save:hover,.tools button:hover{background:#ede8dc}
 #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 22px}
@@ -79,7 +83,7 @@ progress::-webkit-progress-bar{background:var(--line)}
 progress::-webkit-progress-value{background:var(--green)}
 article{overflow:auto;overscroll-behavior:contain;min-height:0;height:min(56dvh,510px)}
 #banner .art{height:165px}
-#passage{font:24px/1.9 Amiri;white-space:pre-line;padding:30px 7%}
+#passage{font-size:24px;line-height:1.9;white-space:pre-line;padding:30px 7%}
 .pager{border-top:1px solid var(--line)}
 .pager .primary{padding:0 16px}
 #page{font-size:14px;color:var(--muted)}
