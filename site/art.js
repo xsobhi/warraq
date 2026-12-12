@@ -1,3 +1,4 @@
+import {illustrations} from './illustrations.js'
 // Original vector illustrations. All coordinates use a 480 × 280 canvas.
 const many=(n,draw)=>Array.from({length:n},(_,i)=>draw(i)).join('')
 const path=(fill,d)=>`<path fill="${fill}" d="${d}"/>`
@@ -74,7 +75,28 @@ const peak=dot(ivory,134,88,49)+path('#457581','M0 244L200 55L280 166L341 93L480
 const home=stars+town(-40,256,1.7,'#574062','#352d48',gold)+town(-8,292,1.5,'#162a42','#0f1e30','#fdaf50')
   +box(ink,268,69,7,188)+path(ink,'M226 81L268 56L305 81Z')+box(gold,241,81,27,42)+dot('#ffb63344',253,99,77)
 
-const scenes={jaffa:['#faab7b','#ffe6ab',jaffa],orange:['#86c2ac','#ffe6ac',orange],
+const envelope=group(238,143,1,
+    path('#b4502e','M-104 -11L0 -93L104 -11V78H-104Z')+box(ivory,-85,-65,170,134)
+    +many(7,i=>box('#c8b296',-63,-46+i*12,125-i%2*34,3))
+    +path('#df8853','M-104 -12L0 40L104 -12V78H-104Z')+path('#ffb473','M-104 78L0 14L104 78Z')+dot('#973331',0,29,14))
+const letter=town(0,239,1.56,'#bc6848','#844439',gold)+birds(310,66,.68)
+  +box('#793c32',0,206,480,80)+envelope
+const harbor=box('#15516a',0,177,480,104)+waves(181,'#54899c')
+const beacon=stars+dot(ivory,351,113,36)+harbor+path('#ffe08488','M155 108L480 49V162Z')
+  +group(51,43,.9,lighthouse)+path(ink,'M0 193L100 175L184 187L224 218L0 247Z')+boat(367,202,.45)
+const lights=stars+town(-20,198,1.55,'#1c3552','#162343',gold)+town(122,201,.95,'#332f54','#211f3c',gold)
+  +harbor+many(18,i=>box('#ffc663',i*27,179,3,7+i%4*6))+boat(220,213,.62)
+const lemon=orange.replaceAll('#ff8222','#ffc924').replaceAll('#ffbc36','#fff686')
+const post=box('#965538',0,0,480,280)+many(6,i=>box('#80402b',i*84,0,5,280))
+  +'<g transform="rotate(-16 150 140)">'+group(-38,24,.82,envelope)+'</g>'
+  +'<g transform="rotate(13 291 140)">'+group(99,13,.83,envelope)+'</g>'
+  +group(116,97,.61,envelope)
+const crossing=dot('#fff4b6',296,125,57)+birds(90,81,.83)+harbor+boat(258,210,1.6)+boat(123,195,.34)
+
+const scenes={...illustrations({many,path,dot,box,group,stars,town,grove,boat,waves,birds,pine,ink,gold,ivory}),
+  letter:['#66b2b6','#ffdb95',letter],beacon:['#111643','#826599',beacon],
+  lights:['#151639','#bd645a',lights],lemon:['#6ec0b5','#ffe6ac',lemon],post:['#e8a069','#fcd282',post],
+  boat:['#fd846d','#ffc66e',crossing],jaffa:['#faab7b','#ffe6ab',jaffa],orange:['#86c2ac','#ffe6ac',orange],
   star:['#171b45','#b56da1',star],train:['#6daba8','#ffe6b5',train],sand:['#ec7751','#ffd378',sand],
   whale:['#13294d','#639fb6',whale],key:['#f48955','#ffea95',key],peak:['#78b0bc','#ffebc5',peak],home:['#33325a','#fc9774',home]}
 let serial=0

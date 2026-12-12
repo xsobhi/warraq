@@ -1,23 +1,28 @@
+import {restorePath,showScene} from './adventure.js'
+import {illustrate} from './reader.js'
 import {stories} from './stories.js'
 import {icon} from './icons.js'
 import {art} from './art.js'
 
 const $ = s=>document.querySelector(s)
 document.querySelectorAll('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon))
-const search=$('#query'), sort=$('select'), dialog=$('dialog')
+const search=$('#query'), sort=$('select'), reader=$('#reader')
 const tabs=['الكل','واقعي','خيال','غموض','مغامرة']
 const shelf=['المحفوظة','أتابع قراءتها','المكتملة']
 const key='warraq.v1'
 let data={},library=false,filter=0,current,index,font=24,timer,storage=true
 try { data=JSON.parse(localStorage.getItem(key)) || {} } catch { storage=false }
 const state=id=>data[id]??={}
+const preferences=state('preferences')
+let path=''
+const interactive=()=>current?.id==='jaffa'
 const clean=s=>s.replace(/[\u0640\u064B-\u065F]/g,'').replace(/[إأآ]/g,'ا').trim()
 const length=s=>s.pages.join(' ').split(/\s+/).length
 const time=s=>length(s)>115?'دقيقتان':'دقيقة واحدة'
 function toast(text){
   clearTimeout(timer)
   const el=$('#toast')
-  ;(dialog.open?dialog:document.body).append(el)
+
   el.textContent=text
   el.classList.add('visible')
   timer=setTimeout(()=>el.classList.remove('visible'),2300)
@@ -34,9 +39,9 @@ function bookmark(s,extra=''){
 function feature(s){
   const progress=state(s.id)
   return `<div class="scene">${art(s.id)}</div><div class="copy">
-    <div class="pick">${icon('sparkles',18)} اختيار ورّاق</div>
+    <div class="pick">${icon('git-fork',19)} قصة تفاعلية <span>•</span> ${progress.found?.length?'اكتشفت '+progress.found.length+' من 4 نهايات':'أربع نهايات'}</div>
     <h2>${s.title}</h2><p>${s.intro}</p>
-    <div class="actions"><button class="primary" data-read="${s.id}">${icon('book-open')}${progress.done?'اقرأ مجددًا':progress.started?'تابع القراءة':'ابدأ القراءة'}${icon('arrow-left',18)}</button>
+    <div class="actions"><button class="primary" data-read="${s.id}">${icon('book-open')}${progress.done?'جرّب مسارًا آخر':progress.started?'تابع القصة':'ابدأ المغامرة'}${icon('arrow-left',18)}</button>
     ${bookmark(s,'wide')}</div></div>`
 }
 function card(s){
@@ -44,7 +49,7 @@ function card(s){
   let status=st.done?'اكتملت':st.started?'صفحة '+(st.index+1)+' من '+s.pages.length:time(s)
   return `<div class="card"><button class="open" data-read="${s.id}">
     <span class="cover">${art(s.id)}</span>
-    <strong>${s.title}</strong><span class="meta">${s.genre}<b>·</b>${icon(st.done?'book-open-check':st.started?'history':'clock-3',16)}${status}</span>
+    <strong>${s.title}</strong><span class="meta">${s.id==='jaffa'?'تفاعلية':s.genre}<b>·</b>${icon(st.done?'book-open-check':st.started?'history':'clock-3',16)}${status}</span>
     </button>${bookmark(s)}</div>`
 }
 function render(){
@@ -78,42 +83,126 @@ function navigate(){
   render()
   window.scrollTo(0,0)
 }
+function openReader(id,push=false){
+  if(push){
+    history.replaceState({...history.state,scroll:window.scrollY},'')
+    history.pushState({fromBrowse:true},'',id==='jaffa'?'#jaffa':'#read/'+id)
+  }
+  current=stories.find(s=>s.id===id)
+  const st=state(id)
+  path=interactive()&&!st.done?restorePath(st):''
+  index=st.done?0:st.index||0
+  $('#browse').hidden=true
+  reader.hidden=false
+  document.title=current.title+' | ورّاق'
+  read()
+}
+function restoreBrowse(){
+  reader.hidden=true
+  $('#browse').hidden=false
+  document.title='ورّاق | قصص عربية قصيرة'
+  if(library!==(location.hash==='#library'))navigate()
+  else render()
+  window.scrollTo(0,history.state?.scroll||0)
+  ;($(`[data-read="${current.id}"]`)||$('#catalog')).focus({preventScroll:true})
+}
+function closeReader(){
+  if(history.state?.fromBrowse) history.back()
+  else{
+    history.replaceState(null,'','#discover')
+    restoreBrowse()
+  }
+}
+function route(){
+  const target=location.hash==='#jaffa'?'jaffa':location.hash.startsWith('#read/')?location.hash.slice(6):''
+  if(stories.some(s=>s.id===target))openReader(target)
+  else if(!reader.hidden)restoreBrowse()
+  else if(location.hash!=='#catalog')navigate()
+}
+function updateZoomControls(){
+  $('#increase').disabled=!$('#map').hidden||font>=32
+  $('#decrease').disabled=!$('#map').hidden||font<=20
+}
+function toggleMap(open){
+  $('#map').hidden=!open
+  $('article').hidden=open
+  $('#prev').disabled=open||index===0
+  $('#routes').setAttribute('aria-expanded',String(open))
+  $('#routes').innerHTML=open?icon('book-open')+'القصة':icon('route')+'المسارات'
+  if(open)$('#mapTitle').focus()
+  updateZoomControls()
+}
 function read(){
+  const st=state(current.id)
+  if(interactive()){
+    index=path.length
+    st.path=path
+  }
+  toggleMap(false)
+  reader.classList.toggle('adventure',interactive())
   $('#rTitle').textContent=current.title
   $('#readerSave').innerHTML=bookmark(current)
-  $('#banner').innerHTML=index===0?art(current.id):''
-  $('#passage').textContent=current.pages[index]
   $('progress').max=current.pages.length
   $('progress').value=index+1
-  $('#prev').disabled=index===0
-  $('#page').textContent=`صفحة ${index+1} من ${current.pages.length}`
+  $('#options').hidden=$('#sceneTitle').hidden=!interactive()
+  $('#next').hidden=false
+  $('#routes').hidden=true
   $('#next').innerHTML=index===current.pages.length-1?'أنهيت القراءة '+icon('check'):'التالية '+icon('arrow-left')
+  if(interactive())showScene(current,st,path)
+  else{
+    $('#prev').innerHTML=icon('arrow-right')+'السابقة'
+    illustrate(current.id,index)
+    $('#passage').textContent=current.pages[index]
+    $('#page').textContent=`صفحة ${index+1} من ${current.pages.length}`
+  }
+  const passage=$('#passage')
+  const paragraphs=passage.textContent.split('\n\n').map(text=>{
+    const line=document.createElement('span')
+    line.textContent=text
+    return line
+  })
+  passage.replaceChildren(...paragraphs)
   $('article').scrollTop=0
-  Object.assign(state(current.id),{index,started:true,done:false})
+  ;(interactive()?$('#sceneTitle'):$('article')).focus({preventScroll:true})
+  Object.assign(st,{index,started:true,done:false})
   store()
 }
-function resize(delta){
-  font=Math.max(20,Math.min(32,font+delta))
+function applyPreferences(){
+  font=Math.max(20,Math.min(32,preferences.font||24))
   $('#passage').style.fontSize=font+'px'
-  $('#increase').disabled=font>=32
-  $('#decrease').disabled=font<=20
+  updateZoomControls()
+  reader.classList.toggle('night',!!preferences.night)
+  $('#theme').setAttribute('aria-pressed',String(!!preferences.night))
+  $('#theme').innerHTML=icon(preferences.night?'sun':'moon')
 }
-$('#increase').onclick=()=>resize(2)
-$('#decrease').onclick=()=>resize(-2)
-$('#prev').onclick=()=>{index--;read()}
+applyPreferences()
+$('#theme').onclick=()=>{preferences.night=!preferences.night;applyPreferences();store()}
+$('#increase').onclick=()=>{preferences.font=font+2;applyPreferences();store()}
+$('#decrease').onclick=()=>{preferences.font=font-2;applyPreferences();store()}
+$('#routes').onclick=()=>toggleMap($('#map').hidden)
+$('#prev').onclick=()=>{
+  if(interactive())path=path.slice(0,-1)
+  else index--
+  read()
+}
 $('#next').onclick=()=>{
   if(index+1<current.pages.length){index++;read();return}
   state(current.id).done=true
   store()
-  dialog.close()
+  closeReader()
   if(storage)toast('أُضيفت القصة إلى «المكتملة»')
 }
-$('#close').onclick=()=>dialog.close()
-dialog.onclose=()=>{
-  document.body.append($('#toast'))
-  render()
-  ;($(`[data-read="${current.id}"]`)||$('#catalog')).focus({preventScroll:true})
-}
+reader.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+  if(!$('#map').hidden&&e.key==='Escape'){
+    e.preventDefault()
+    toggleMap(false)
+    $('#routes').focus()
+  }else if(e.key==='Escape')closeReader()
+  else if(e.key==='ArrowRight'&&!$('#prev').disabled)$('#prev').click()
+  else if(e.key==='ArrowLeft'&&!interactive()&&index+1<current.pages.length)$('#next').click()
+})
+$('#close').onclick=closeReader
 document.addEventListener('click',e=>{
   const btn=e.target.closest('button,a')
   if(!btn)return
@@ -127,15 +216,14 @@ document.addEventListener('click',e=>{
     st.saved=!st.saved
     store()
     if(storage)toast(st.saved?'حُفظت القصة في مكتبتي':'أُزيلت القصة من المحفوظة')
-    if(dialog.open)$('#readerSave').innerHTML=bookmark(current)
+    if(!reader.hidden)$('#readerSave').innerHTML=bookmark(current)
     else render()
-    ;(document.querySelector((dialog.open?'dialog ':'')+`[data-save="${save}"]`)||$('#catalog')).focus({preventScroll:true})
-  }else if(id){
-    current=stories.find(s=>s.id===id)
-    const st=state(id)
-    index=st.done?0:st.index||0
-    dialog.showModal()
+    ;(document.querySelector((!reader.hidden?'#reader ':'')+`[data-save="${save}"]`)||$('#catalog')).focus({preventScroll:true})
+  }else if(btn.hasAttribute('data-path')){
+    path=btn.dataset.path
     read()
+  }else if(id){
+    openReader(id,true)
   }else if(btn.id==='reset'||(btn.hash&&btn.hash!=='#catalog')){
     e.preventDefault()
     const hash=btn.hash||'#discover'
@@ -145,8 +233,9 @@ document.addEventListener('click',e=>{
 })
 search.oninput=render
 sort.onchange=render
-window.onhashchange=()=>{if(location.hash!=='#catalog'){if(dialog.open)dialog.close();navigate()}}
+window.onpopstate=route
 window.onkeydown=e=>{
-  if(e.key==='/'&&!dialog.open&&document.activeElement!==search){e.preventDefault();search.focus()}
+  if(e.key==='/'&&reader.hidden&&document.activeElement!==search){e.preventDefault();search.focus()}
 }
 navigate()
+if(location.hash)route()

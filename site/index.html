@@ -4,13 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fcfaf5">
-  <meta name="description" content="تصفّح قصصًا عربية قصيرة، واحفظ ما يعجبك في مكتبتك وتابع القراءة من حيث توقّفت.">
+  <meta name="description" content="اختر مسارك في قصة تفاعلية بأربع نهايات، واحفظ ما يعجبك في مكتبتك وتابع القراءة من حيث توقّفت.">
   <title>ورّاق | قصص عربية قصيرة</title>
   <link rel="stylesheet" href="style.css">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 42'%3E%3Cpath fill='%23135450' d='M1 6q14 0 19 9v24Q15 31 1 32M41 6Q27 6 22 15v24q5-8 19-7'/%3E%3C/svg%3E">
   <script type="module" src="app.js"></script>
 </head>
 <body>
+  <div id="browse">
   <a class="skip" href="#catalog">انتقل إلى القصص</a>
   <header><div class="wrap bar">
     <a class="logo" href="#discover" aria-label="ورّاق، الرئيسية">
@@ -26,7 +27,7 @@
     <label class="search"><i data-icon="search"></i><input id="query" type="search" aria-label="ابحث عن قصة" placeholder="ابحث عن قصة..." maxlength="80"><kbd>/</kbd></label>
   </div></header>
   <main class="wrap">
-    <section id="hero" aria-label="اختيار ورّاق"></section>
+    <section id="hero" aria-label="قصة تفاعلية"></section>
     <section id="catalog" tabindex="-1" aria-labelledby="heading">
       <div class="row"><h1 id="heading"></h1><label id="sort"><span id="sortText"></span><i data-icon="chevron-down"></i>
         <select aria-label="ترتيب القصص"><option>ترتيب مقترح</option><option>الأقصر أولًا</option><option>حسب العنوان</option></select>
@@ -37,24 +38,34 @@
       <div id="grid"></div>
     </section>
   </main>
-  <footer class="wrap">ورّاق &nbsp; / &nbsp; مكتبة قصص عربية قصيرة</footer>
-  <dialog aria-labelledby="rTitle">
+  <footer class="wrap">ورّاق &nbsp; / &nbsp; قصص عربية قصيرة وتفاعلية</footer>
+  </div>
+  <main id="reader" hidden aria-labelledby="rTitle">
     <div class="tools">
-      <button id="close" aria-label="إغلاق القارئ"><i data-icon="x"></i></button>
-      <strong id="rTitle"></strong>
+      <button id="close" aria-label="العودة إلى قائمة القصص"><i data-icon="arrow-right"></i><span>العودة</span></button>
+      <h1 id="rTitle"></h1>
       <button id="increase" aria-label="تكبير النص"><i data-icon="plus"></i></button>
-      <i data-icon="type"></i>
       <button id="decrease" aria-label="تصغير النص"><i data-icon="minus"></i></button>
+      <button id="theme" aria-label="الوضع الليلي" aria-pressed="false"></button>
       <span id="readerSave"></span>
     </div>
     <progress max="3" aria-label="تقدّم القراءة"></progress>
-    <article tabindex="-1"><div id="banner"></div><p id="passage"></p></article>
+    <article tabindex="-1" aria-labelledby="rTitle">
+      <div id="banner" role="img"></div>
+      <div id="sheet">
+      <h2 id="sceneTitle" tabindex="-1" hidden></h2>
+      <p id="passage"></p>
+      <div id="options" hidden></div>
+      </div>
+    </article>
+    <section id="map" aria-labelledby="mapTitle" hidden></section>
     <div class="pager">
       <button id="prev"><i data-icon="arrow-right"></i>السابقة</button>
       <span id="page" role="status"></span>
+      <button id="routes" aria-expanded="false" aria-controls="map" hidden><i data-icon="route"></i>المسارات</button>
       <button id="next" class="primary"></button>
     </div>
-  </dialog>
+  </main>
   <div id="toast" role="status"></div>
 </body>
 </html>
